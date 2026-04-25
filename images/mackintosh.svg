@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs>
+    <linearGradient id="sky-mk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#87ceeb"/>
+      <stop offset="100%" stop-color="#c8e8f5"/>
+    </linearGradient>
+    <linearGradient id="hill-far" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4a8c3f"/>
+      <stop offset="100%" stop-color="#2d5e28"/>
+    </linearGradient>
+    <linearGradient id="hill-near" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3a7a30"/>
+      <stop offset="100%" stop-color="#1e4a1a"/>
+    </linearGradient>
+  </defs>
+  <!-- Sky -->
+  <rect width="400" height="300" fill="url(#sky-mk)"/>
+  <!-- Clouds -->
+  <ellipse cx="100" cy="55" rx="45" ry="18" fill="white" opacity="0.85"/>
+  <ellipse cx="130" cy="50" rx="35" ry="16" fill="white" opacity="0.85"/>
+  <ellipse cx="75" cy="52" rx="30" ry="14" fill="white" opacity="0.85"/>
+  <ellipse cx="300" cy="45" rx="50" ry="18" fill="white" opacity="0.75"/>
+  <ellipse cx="330" cy="40" rx="38" ry="15" fill="white" opacity="0.75"/>
+  <ellipse cx="275" cy="42" rx="32" ry="14" fill="white" opacity="0.75"/>
+  <!-- Distant ridgeline -->
+  <path d="M0 160 Q50 130 120 140 Q180 148 240 125 Q300 108 360 130 Q380 135 400 128 L400 300 L0 300Z" fill="url(#hill-far)" opacity="0.7"/>
+  <!-- Middle ridge -->
+  <path d="M0 185 Q60 155 130 165 Q180 170 230 150 Q270 135 310 155 Q355 170 400 155 L400 300 L0 300Z" fill="url(#hill-far)"/>
+  <!-- Foreground pastoral hill -->
+  <path d="M0 220 Q80 185 160 195 Q220 202 280 188 Q330 177 400 190 L400 300 L0 300Z" fill="url(#hill-near)"/>
+  <!-- Sandy Bay valley glimpse -->
+  <ellipse cx="200" cy="212" rx="60" ry="20" fill="#c4a87a" opacity="0.4"/>
+  <!-- Dry stone walls across hillside -->
+  <path d="M20 240 Q80 230 150 238 Q200 243 260 232 Q320 222 380 228" fill="none" stroke="#8B7355" stroke-width="2.5" stroke-dasharray="6,3"/>
+  <path d="M0 260 Q60 252 130 258 Q200 264 280 252 Q340 244 400 250" fill="none" stroke="#8B7355" stroke-width="2" stroke-dasharray="5,4"/>
+  <!-- Lone tree (wind-bent) -->
+  <line x1="310" y1="195" x2="316" y2="155" stroke="#5a3e28" stroke-width="4" stroke-linecap="round"/>
+  <path d="M316 155 Q330 140 350 145 Q340 160 320 162 Q335 148 340 155" fill="#2d5e28"/>
+  <path d="M316 155 Q300 145 285 152 Q295 163 315 162" fill="#2d5e28"/>
+  <!-- Sheep grazing -->
+  <ellipse cx="110" cy="248" rx="12" ry="8" fill="white"/>
+  <circle cx="120" cy="244" r="6" fill="white"/>
+  <line x1="106" y1="254" x2="104" y2="262" stroke="#888" stroke-width="2"/>
+  <line x1="112" y1="255" x2="111" y2="263" stroke="#888" stroke-width="2"/>
+  <line x1="117" y1="254" x2="116" y2="262" stroke="#888" stroke-width="2"/>
+  <ellipse cx="160" cy="255" rx="10" ry="7" fill="white"/>
+  <circle cx="168" cy="252" r="5" fill="white"/>
+  <line x1="157" y1="260" x2="155" y2="267" stroke="#888" stroke-width="1.5"/>
+  <line x1="163" y1="261" x2="162" y2="268" stroke="#888" stroke-width="1.5"/>
+  <!-- Post box at summit -->
+  <rect x="192" y="172" width="16" height="20" rx="2" fill="#cc2222"/>
+  <rect x="192" y="168" width="16" height="6" rx="2" fill="#aa1818"/>
+  <rect x="197" y="176" width="6" height="8" fill="#881111"/>
+  <!-- Label -->
+  <text x="200" y="268" font-family="Georgia, serif" font-size="18" font-weight="bold" fill="white" text-anchor="middle" opacity="0.95" style="text-shadow:0 1px 3px rgba(0,0,0,0.5)">Mackintosh</text>
+  <text x="200" y="285" font-family="Georgia, serif" font-size="11" fill="rgba(255,255,255,0.75)" text-anchor="middle">#24 · Sandy Bay Ridge</text>
+</svg>

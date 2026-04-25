@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs>
+    <linearGradient id="sky-gp" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0a2240"/>
+      <stop offset="60%" stop-color="#1a4a72"/>
+      <stop offset="100%" stop-color="#c97c3a"/>
+    </linearGradient>
+    <linearGradient id="sea-gp" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1b4e6e"/>
+      <stop offset="100%" stop-color="#0a2035"/>
+    </linearGradient>
+  </defs>
+  <!-- Sky with sunset -->
+  <rect width="400" height="300" fill="url(#sky-gp)"/>
+  <!-- Sun low on horizon -->
+  <circle cx="320" cy="185" r="22" fill="#f5a623" opacity="0.85"/>
+  <circle cx="320" cy="185" r="28" fill="#f5a623" opacity="0.2"/>
+  <!-- Sun rays -->
+  <line x1="320" y1="150" x2="320" y2="140" stroke="#f5a623" stroke-width="2" opacity="0.5"/>
+  <line x1="342" y1="163" x2="350" y2="156" stroke="#f5a623" stroke-width="2" opacity="0.5"/>
+  <line x1="298" y1="163" x2="290" y2="156" stroke="#f5a623" stroke-width="2" opacity="0.5"/>
+  <!-- Ocean -->
+  <rect x="0" y="190" width="400" height="110" fill="url(#sea-gp)"/>
+  <!-- Sun reflection on water -->
+  <path d="M280 195 Q320 192 360 195 Q340 200 320 203 Q300 200 280 195Z" fill="#f5a623" opacity="0.3"/>
+  <!-- Waves -->
+  <path d="M0 205 Q40 200 80 205 Q120 210 160 205 Q200 200 240 205 Q280 210 320 205 Q360 200 400 205" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+  <path d="M0 220 Q50 216 100 220 Q150 224 200 220 Q250 216 300 220 Q350 224 400 220" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+  <!-- Dramatic headland / cliff left -->
+  <path d="M0 300 L0 160 Q30 140 60 150 Q90 155 110 130 Q120 110 140 120 Q160 125 180 150 Q200 175 220 190 L220 300Z" fill="#1e3d1a"/>
+  <!-- Rocky cliff face detail -->
+  <path d="M60 150 Q70 145 80 152 Q90 158 100 145 Q110 132 120 138 Q130 142 140 135" fill="none" stroke="#2a5222" stroke-width="2"/>
+  <!-- Dramatic cliff right side -->
+  <path d="M220 190 Q250 195 280 185 Q310 175 340 190 L340 300 L220 300Z" fill="#162d13"/>
+  <!-- Seabirds in flight -->
+  <path d="M160 75 Q165 70 170 75" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/>
+  <path d="M180 65 Q186 59 192 65" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/>
+  <path d="M200 80 Q205 74 210 80" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/>
+  <path d="M145 90 Q151 84 157 90" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M215 68 Q219 63 224 68" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M230 85 Q235 79 241 85" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+  <!-- Tidal warning marker post -->
+  <rect x="195" y="130" width="5" height="50" fill="#e8a020"/>
+  <rect x="188" y="128" width="20" height="8" fill="#e8a020" rx="2"/>
+  <!-- Warning stripes on post -->
+  <rect x="195" y="140" width="5" height="6" fill="#1a1a1a"/>
+  <rect x="195" y="152" width="5" height="6" fill="#1a1a1a"/>
+  <rect x="195" y="164" width="5" height="6" fill="#1a1a1a"/>
+  <!-- Label -->
+  <text x="200" y="262" font-family="Georgia, serif" font-size="18" font-weight="bold" fill="white" text-anchor="middle" opacity="0.95">Gill Point</text>
+  <text x="200" y="279" font-family="Georgia, serif" font-size="11" fill="rgba(255,255,255,0.65)" text-anchor="middle">#23 · East Coast · Tidal</text>
+</svg>

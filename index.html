@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="theme-color" content="#1B3D2F"/>
+<meta name="description" content="The digital passport for St. Helena's 25 Post Box Walks. Collect stamps, earn certification, conquer the island."/>
+
+<!-- ── Apple / iOS PWA ──────────────────────────────────────────── -->
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Saint Stamp"/>
+<!-- Apple touch icons — iOS uses the largest icon it finds -->
+<link rel="apple-touch-icon"            href="/icons/icon-192.png"/>
+<link rel="apple-touch-icon" sizes="72x72"   href="/icons/icon-72.png"/>
+<link rel="apple-touch-icon" sizes="96x96"   href="/icons/icon-96.png"/>
+<link rel="apple-touch-icon" sizes="128x128" href="/icons/icon-128.png"/>
+<link rel="apple-touch-icon" sizes="144x144" href="/icons/icon-144.png"/>
+<link rel="apple-touch-icon" sizes="152x152" href="/icons/icon-152.png"/>
+<link rel="apple-touch-icon" sizes="192x192" href="/icons/icon-192.png"/>
+
+<!-- ── Android / Microsoft ──────────────────────────────────────── -->
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="application-name" content="Saint Stamp"/>
+<meta name="msapplication-TileColor" content="#1B3D2F"/>
+<meta name="msapplication-TileImage" content="/icons/icon-144.png"/>
+
+<link rel="manifest" href="/manifest.json"/>
+<title>Saint Stamp — St. Helena Post Box Walks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,600;1,700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/css/app.css"/>
+<!-- Leaflet — Trail Map -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin=""/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin=""></script>
+<!-- Supabase + QR scanning -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+</head>
+<body>
+
+<!-- Offline / sync banners -->
+<div id="offline-banner">📡 You are offline — stamps will sync when signal returns</div>
+<div id="sync-banner">🔄 Syncing offline stamps...</div>
+
+<!-- Samsung Internet compatibility banner (only shown for SamsungBrowser < v21) -->
+<div id="samsung-compat-banner" style="display:none;">
+  <span>For the best experience on your Samsung, open in <strong>Chrome</strong></span>
+  <a id="samsung-chrome-link" href="" onclick="this.href='googlechrome://navigate?url='+encodeURIComponent(location.href)">Open in Chrome</a>
+  <button onclick="document.getElementById('samsung-compat-banner').style.display='none'" type="button" aria-label="Dismiss">✕</button>
+</div>
+
+<!-- Android install prompt (shown when beforeinstallprompt fires) -->
+<div id="install-prompt" role="dialog" aria-label="Install app">
+  <p>Add Saint Stamp to your home screen for the full offline experience</p>
+  <div class="ip-actions">
+    <button id="install-btn"     onclick="installApp()"    type="button">Install</button>
+    <button id="install-dismiss" onclick="dismissInstall()" type="button">Later</button>
+  </div>
+</div>
+
+<!-- iOS install guide (shown on iPhone/iPad — no beforeinstallprompt on Safari) -->
+<div id="ios-install-guide" role="dialog" aria-modal="true" aria-label="Add to Home Screen">
+  <div class="iig-backdrop" onclick="dismissIOSGuide()"></div>
+  <div class="iig-sheet">
+    <div class="iig-pill"></div>
+    <div class="iig-icon">
+      <img src="/icons/icon-192.png" alt="Saint Stamp" width="64" height="64"/>
+    </div>
+    <h3 class="iig-title">Install Saint Stamp</h3>
+    <p class="iig-sub">Add to your Home Screen for the full offline experience — works without signal on St. Helena</p>
+    <ol class="iig-steps">
+      <li><span class="iig-step-icon">1</span><span>Tap the <strong>Share</strong> button <span class="iig-share-icon">&#x2BAD;</span> at the bottom of Safari</span></li>
+      <li><span class="iig-step-icon">2</span><span>Scroll down and tap <strong>"Add to Home Screen"</strong></span></li>
+      <li><span class="iig-step-icon">3</span><span>Tap <strong>"Add"</strong> — the app icon appears on your home screen</span></li>
+    </ol>
+    <button class="iig-done" onclick="dismissIOSGuide()" type="button">Got it</button>
+  </div>
+</div>
+
+<!-- Stamp success overlay -->
+<div id="stamp-overlay">
+  <div class="stamp-circle">
+    <img id="success-img" src="" alt="Walk" style="position:relative;z-index:2;"/>
+  </div>
+  <div class="stamp-title">Stamp Earned!</div>
+  <div class="stamp-walk-name" id="success-walk-name"></div>
+  <div class="stamp-sub" id="success-sub"></div>
+  <div class="stamp-offline-note" id="success-offline-note"></div>
+  <div class="stamp-actions">
+    <button class="btn btn-ghost" onclick="SaintStampQR.showToast('Share coming soon','info')">📤 Share</button>
+    <button class="btn btn-gold" onclick="dismissStampSuccess()">View Passport →</button>
+  </div>
+</div>
+
+<!-- APP SHELL -->
+<div id="app">
+
+  <!-- Status bar spacer -->
+  <div id="status-bar">
+    <span style="font-size:15px;font-weight:700;color:var(--forest-mid);" id="status-time"></span>
+    <div style="display:flex;gap:5px;align-items:center;color:var(--forest-mid);">
+      <span id="queue-count" style="font-size:11px;font-weight:700;color:var(--gold);"></span>
+      <span style="font-size:13px;">🔋</span>
+    </div>
+  </div>
+
+  <!-- Screen container -->
+  <div id="screen-container">
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- SCREEN: AUTH                                        -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <div class="screen active" id="screen-auth">
+      <div class="auth-logo fade-up">
+        <div style="width:80px;height:80px;border:3px solid rgba(196,134,42,0.7);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;background:rgba(255,255,255,0.05);">
+          <span style="font-family:'Playfair Display',serif;font-size:44px;font-weight:700;font-style:italic;color:#E8B84B;line-height:1;">S</span>
+        </div>
+        <div class="auth-wordmark">Saint Stamp</div>
+        <div class="auth-sub">NexTech St. Helena · Post Box Walks</div>
+      </div>
+      <div class="auth-card" style="display:flex;flex-direction:column;gap:0;">
+        <!-- Step 1: Email -->
+        <div id="auth-step-email">
+          <div style="margin-bottom:20px;">
+            <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--forest-mid);margin-bottom:6px;">Sign in or create account</div>
+            <div style="font-size:13px;color:var(--ink-soft);">Enter your email. We'll send a one-time sign-in code.</div>
+          </div>
+          <label class="auth-label" for="auth-email-input">Email address</label>
+          <input class="auth-input" id="auth-email-input" type="email" placeholder="your@email.com" autocomplete="email" inputmode="email" style="margin-bottom:16px;"/>
+          <button id="auth-submit-btn" class="btn btn-primary btn-block" style="margin-bottom:12px;">Send Sign-In Code</button>
+        </div>
+        <!-- Step 2: OTP -->
+        <div id="auth-step-otp" style="display:none;">
+          <div style="margin-bottom:20px;">
+            <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--forest-mid);margin-bottom:6px;">Check your email</div>
+            <div style="font-size:13px;color:var(--ink-soft);">We sent a 6-digit code to <strong id="auth-otp-email"></strong></div>
+          </div>
+          <label class="auth-label" for="auth-otp-input">Enter code</label>
+          <input class="auth-input" id="auth-otp-input" type="tel" placeholder="123456" inputmode="numeric" maxlength="6" style="margin-bottom:12px;letter-spacing:0.2em;font-size:24px;text-align:center;"/>
+          <p id="auth-error-msg" style="color:#C0392B;font-size:13px;font-weight:600;text-align:center;min-height:20px;margin-bottom:10px;"></p>
+          <button id="auth-verify-btn" class="btn btn-primary btn-block" style="margin-bottom:12px;" onclick="handleVerifyClick()">Verify Code</button>
+          <button onclick="resetToEmailStep()" style="background:none;border:none;color:var(--ink-soft);font-size:13px;cursor:pointer;width:100%;text-align:center;padding:6px;">← Request a new code</button>
+        </div>
+        <div class="auth-divider"><span>or</span></div>
+        <button id="guest-btn" class="btn btn-outline btn-block" style="margin-bottom:8px;">Continue as Guest</button>
+        <p style="font-size:11px;color:var(--ink-soft);text-align:center;line-height:1.55;">Guest mode: stamps saved on this device only. Create an account to sync across devices and earn certification.</p>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- SCREEN: ONBOARDING                                  -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <div class="screen" id="screen-onboarding">
+      <div class="onboard-slide">
+        <div id="ob-icon" class="fade-up" style="font-size:72px;margin-bottom:24px;">🗺️</div>
+        <h2 id="ob-title" class="fade-up fade-up-d1">Loading...</h2>
+        <p id="ob-body" class="fade-up fade-up-d2" style="font-size:15px;color:rgba(255,255,255,0.55);line-height:1.65;max-width:300px;font-weight:300;"></p>
+      </div>
+      <div class="onboard-dots fade-up fade-up-d3">
+        <div class="onboard-dot active"></div>
+        <div class="onboard-dot"></div>
+        <div class="onboard-dot"></div>
+        <div class="onboard-dot"></div>
+      </div>
+      <div style="padding:0 24px calc(24px + var(--safe-bottom));flex-shrink:0;">
+        <button id="ob-btn" class="btn btn-gold btn-block">Next</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- SCREEN: HOME                                        -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <div class="screen" id="screen-home">
+      <div class="hero-banner">
+        <div class="home-greeting">Good day,</div>
+        <div class="home-name">Welcome back, <span id="home-name">Explorer</span></div>
+        <div class="home-pass-badge">🎟️ ACTIVE PASS</div>
+      </div>
+      <div class="scroll-area">
+        <div class="stat-row">
+          <div class="stat-tile">
+            <div class="sv" id="home-stamp-count">0</div>
+            <div class="sl">Stamps</div>
+          </div>
+          <div class="stat-tile">
+            <div class="sv" id="home-km-count">0</div>
+            <div class="sl">km Walked</div>
+          </div>
+          <div class="stat-tile">
+            <div class="sv" id="home-rank-display">—</div>
+            <div class="sl">Island Rank</div>
+          </div>
+        </div>
+        <!-- Cert Progress -->
+        <div style="padding:14px 16px 0;">
+          <div class="section-label" style="padding:0 0 12px;">My Certifications</div>
+          <div class="card card-padded" style="margin-bottom:14px;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+              <span style="font-size:24px;">🥉</span>
+              <div style="flex:1;">
+                <div style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:5px;">Bronze · <span id="cert-bronze-txt">0 / 5</span></div>
+                <div class="progress-wrap sage"><div class="progress-fill" id="cert-bronze-fill" style="width:0%"></div></div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+              <span style="font-size:24px;">🥈</span>
+              <div style="flex:1;">
+                <div style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:5px;">Silver · <span id="cert-silver-txt">0 / 12</span></div>
+                <div class="progress-wrap"><div class="progress-fill" id="cert-silver-fill" style="width:0%;background:linear-gradient(90deg,#9E9E9E,#bbb)"></div></div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span style="font-size:24px;">🏆</span>
+              <div style="flex:1;">
+                <div style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:5px;">Gold · <span id="cert-gold-txt">0 / 24</span></div>
+                <div class="progress-wrap"><div class="progress-fill" id="cert-gold-fill" style="width:0%"></div></div>
+              </div>
+            </div>
+            <div style="margin-top:12px;text-align:right;">
+              <button class="btn btn-outline" onclick="showScreen('passport')" style="font-size:11px;padding:6px 14px;">View Passport →</button>
+            </div>
+          </div>
+        </div>
+        <!-- Quick Actions -->
+        <div class="section-label">Quick Actions</div>
+        <div class="quick-grid">
+          <div class="quick-card" onclick="openScanner()">
+            <span class="qc-icon">📷</span>
+            <div class="qc-title">Scan QR Stamp</div>
+            <div class="qc-sub">At any post box</div>
+          </div>
+          <div class="quick-card" onclick="showScreen('walks')">
+            <span class="qc-icon">📋</span>
+            <div class="qc-title">Find a Walk</div>
+            <div class="qc-sub">Browse all 25</div>
+          </div>
+          <div class="quick-card" onclick="showScreen('map')">
+            <span class="qc-icon">🗺️</span>
+            <div class="qc-title">Trail Map</div>
+            <div class="qc-sub">25 GPX trails</div>
+          </div>
+          <div class="quick-card" onclick="showScreen('plans')">
+            <span class="qc-icon">⭐</span>
+            <div class="qc-title">Get a Pass</div>
+            <div class="qc-sub">From £3.99</div>
+          </div>
+        </div>
+        <!-- Featured Walk -->
+        <div class="section-label">Walk of the Day</div>
+        <div class="featured-walk" id="featured-walk-btn">
+          <div class="fw-tag">⭐ Recommended</div>
+          <div class="fw-name" id="featured-walk-name">Heart Shaped Waterfall</div>
+          <div class="fw-meta" id="featured-walk-meta">📏 1.5km · ⏱ 45 min · Effort 3/10</div>
+        </div>
+        <!-- Tourism attribution -->
+        <div style="padding:0 16px 20px;text-align:center;">
+          <a href="https://sthelenatourism.com/hiking/" target="_blank" rel="noopener" style="font-size:11px;color:var(--ink-soft);text-decoration:none;display:inline-flex;align-items:center;gap:6px;">
+            <img src="https://sthelenatourism.com/wp-content/uploads/elementor/thumbs/St-Helena-tourism-official-Logo-rk5ouddb6rzcucgiujaitza3kogzt5nzkkl97avbl0.png" style="height:16px;opacity:0.4;filter:grayscale(1);" loading="lazy" alt="St Helena Tourism"/>
+            Walk data: St Helena Tourism
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- SCREEN: WALKS DIRECTORY                             -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <div class="screen" id="screen-walks">
+      <div class="screen-header">
+        <div class="screen-title">Post Box Walks</div>
+        <span class="badge badge-green">25 walks</span>
+      </div>
+      <div class="filter-row">
+        <button class="filter-chip active" data-filter="all" onclick="setFilter(this,'all')">All Walks</button>
+        <button class="filter-chip" data-filter="easy" onclick="setFilter(this,'easy')">Easy (1–3)</button>
+        <button class="filter-chip" data-filter="moderate" onclick="setFilter(this,'moderate')">Moderate (4–6)</button>
+        <button class="filter-chip" data-filter="hard" onclick="setFilter(this,'hard')">Hard (7+)</button>
+        <button class="filter-chip" data-filter="short" onclick="setFilter(this,'short')">&lt; 4km</button>
+        <button class="filter-chip" data-filter="completed" onclick="setFilter(this,'completed')">Completed</button>
+      </div>
+      <div class="scroll-area">
+        <div style="padding:10px 16px;" id="walk-list">
+          <div class="loading"><div class="spinner"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- SCREEN: WALK DETAIL                                 -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <div class="screen" id="screen-walk-detail">
+      <div class="walk-hero">
+        <img class="walk-hero-img" id="wd-hero-img" src="" alt="" loading="lazy"/>
+        <div class="walk-hero-overlay" id="wd-overlay"></div>
+        <button class="btn btn-icon back-btn" onclick="goBack()" aria-label="Back">←</button>
+        <div class="walk-hero-effort">
+          <span class="effort-num" id="wd-effort">5</span>
+          <span class="effort-label">Effort</span>
+        </div>
+        <div class="walk-hero-content">
+          <div class="walk-hero-name" id="wd-name">Walk Name</div>
+        </div>
+      </div>
+      <div class="walk-meta-strip">
+        <div class="wms-item"><span class="wms-icon">📏</span><span class="wms-val" id="wd-dist">—</span><span class="wms-lbl">distance</span></div>
+        <div class="wms-item"><span class="wms-icon">⏱</span><span class="wms-val" id="wd-time" style="font-size:12px;">—</span><span class="wms-lbl">time out</span></div>
+        <div class="wms-item"><span class="wms-icon">⛰️</span><span class="wms-val" id="wd-elevation" style="font-size:11px;">—</span><span class="wms-lbl">elevation</span></div>
+        <div class="wms-item"><span class="wms-icon">🏴</span><span class="wms-val" style="font-size:11px;color:var(--sage);">Green</span><span class="wms-lbl">flag</span></div>
+      </div>
+      <div class="scroll-area">
+        <div id="wd-alerts"></div>
+        <div style="padding:0 16px;">
+          <div class="section-label-sm">About this walk</div>
+          <p id="wd-desc" style="font-size:13px;color:var(--ink-mid);line-height:1.65;padding-bottom:12px;"></p>
+          <div class="section-label-sm">Points of Interest</div>
+          <div id="wd-pois" style="padding-bottom:14px;"></div>
+        </div>
+        <div style="padding:0 16px 8px;text-align:center;">
+          <a id="wd-source" href="https://sthelenatourism.com/hiking/" target="_blank" rel="noopener" style="font-size:10px;color:var(--ink-soft);text-decoration:none;display:inline-flex;align-items:center;gap:5px;">
+            <img src="https://sthelenatourism.com/wp-content/uploads/elementor/thumbs/St-Helena-tourism-official-Logo-rk5ouddb6rzcucgiujaitza3kogzt5nzkkl97avbl0.png" style="height:14px;opacity:0.35;filter:grayscale(1);" loading="lazy" alt=""/>
+            Data: St Helena Tourism
+          </a>
+        </div>
+        <div style="padding:0 16px 20px;">
+          <button id="wd-scan-btn" class="btn btn-primary btn-block" style="background:linear-gradient(135deg,var(--forest-mid),var(--forest));">📷 Scan QR at Post Box</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- SCREEN: QR SCANNER                                  -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <div class="screen" id="screen-scan">
+      <div id="qr-reader" style="flex:1;"></div>
+      <div class="scan-footer">
+        <div class="scan-walk-label" id="scan-walk-label">Point camera at post box QR code</div>
+        <button class="btn btn-primary btn-block" onclick="onDemoScan()" style="margin-bottom:8px;">🎯 Simulate Scan (Demo)</button>
+        <button class="btn btn-ghost btn-block" onclick="closeScanner()">Cancel</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- SCREEN: DIGITAL PASSPORT                            -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <div class="screen" id="screen-passport">
+      <div class="hero-banner">
+        <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--white);margin-bottom:8px;">My Passport</div>
+        <div class="progress-wrap" style="background:rgba(255,255,255,0.1);">
+          <div class="progress-fill" id="passport-progress-fill" style="width:0%;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:5px;">
+          <span style="font-size:12px;color:rgba(255,255,255,0.4);">Stamps collected</span>
+          <strong style="font-size:12px;color:var(--gold-bright);" id="passport-progress-txt">0 / 24</strong>
+        </div>
+      </div>
+      <div class="scroll-area">
+        <div style="padding:14px 16px 6px;">
+          <div class="section-label" style="padding:0 0 10px;">Certifications</div>
+          <div class="cert-band bronze" id="cert-bronze-band">
+            <div class="cb-icon">🥉</div>
+            <div class="cb-info">
+              <div class="cb-name">Bronze</div>
+              <div class="cb-desc">Any 5 of 25 walks</div>
+            </div>
+            <span class="badge badge-grey" id="cert-bronze-badge">0 / 5</span>
+          </div>
+          <div class="cert-band silver" id="cert-silver-band">
+            <div class="cb-icon">🥈</div>
+            <div class="cb-info">
+              <div class="cb-name">Silver</div>
+              <div class="cb-desc">12 walks · incl. 2 × Effort 6+</div>
+            </div>
+            <span class="badge badge-grey" id="cert-silver-badge">0 / 12</span>
+          </div>
+          <div class="cert-band gold" id="cert-gold-band">
+            <div class="cb-icon">🏆</div>
+            <div class="cb-info">
+              <div class="cb-name">Gold</div>
+              <div class="cb-desc">All 24 active walks · 2 Effort 8+</div>
+            </div>
+            <span class="badge badge-grey" id="cert-gold-badge">0 / 24</span>
+          </div>
+        </div>
+        <div class="section-label">My Stamps — All 25 Walks</div>
+        <div class="stamp-grid" id="stamp-grid"></div>
+        <div style="height:16px;"></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- SCREEN: LEADERBOARD                                 -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <div class="screen" id="screen-leaderboard">
+      <div class="screen-header">
+        <div class="screen-title">Leaderboard</div>
+        <span class="badge badge-gold">🎄 Festival</span>
+      </div>
+      <div class="lb-tabs">
+        <button class="lb-tab active" data-lb="alltime">All-Time</button>
+        <button class="lb-tab" data-lb="festival">Festival</button>
+        <button class="lb-tab" data-lb="difficulty">Difficulty</button>
+        <button class="lb-tab" data-lb="halloffame">Hall of Fame</button>
+        <button class="lb-tab" data-lb="local">Local vs Visitor</button>
+        <button class="lb-tab" data-lb="groups">Groups</button>
+      </div>
+      <div class="scroll-area">
+        <div style="padding:12px 16px 20px;" id="lb-content">
+          <div class="loading"><div class="spinner"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- SCREEN: PLANS / PRICING                             -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <div class="screen" id="screen-plans">
+      <div class="hero-banner" style="text-align:center;padding:20px 20px 22px;">
+        <div style="font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--white);margin-bottom:4px;">Choose Your Pass</div>
+        <div style="font-size:13px;color:rgba(255,255,255,0.45);">All passes unlock stamps, certification and leaderboards</div>
+      </div>
+      <div class="scroll-area">
+        <div style="padding:14px 16px 24px;">
+          <div class="plan-card">
+            <div class="plan-name">Free Explorer</div>
+            <div class="plan-for">Casual visitor</div>
+            <div class="plan-price">Free</div>
+            <div class="plan-period">Always</div>
+            <div class="plan-feature"><span>✅</span> Browse all 25 walks</div>
+            <div class="plan-feature"><span>✅</span> Guest stamps (device only)</div>
+            <div class="plan-feature off"><span>—</span> Account sync</div>
+            <div class="plan-feature off"><span>—</span> Certification</div>
+            <button class="btn btn-outline btn-block" style="margin-top:12px;" onclick="handleGuestMode()">Continue Free</button>
+          </div>
+          <div class="plan-card">
+            <div class="plan-name">Day Explorer</div>
+            <div class="plan-for">Cruise ship visitor</div>
+            <div class="plan-price">£3.99</div>
+            <div class="plan-period">24 hours</div>
+            <div class="plan-feature"><span>✅</span> Full account and sync</div>
+            <div class="plan-feature"><span>✅</span> Stamps and certification</div>
+            <div class="plan-feature"><span>✅</span> Leaderboard and share card</div>
+            <button class="btn btn-outline btn-block" style="margin-top:12px;" onclick="SaintStampQR.showToast('Payments coming soon — Stripe validation in progress','info')">Buy Day Pass</button>
+          </div>
+          <div class="plan-card featured" style="position:relative;">
+            <div style="position:absolute;top:-1px;left:50%;transform:translateX(-50%);background:var(--gold);color:#fff;font-size:10px;font-weight:800;letter-spacing:0.1em;padding:4px 14px;border-radius:0 0 8px 8px;">MOST POPULAR</div>
+            <div class="plan-name" style="margin-top:12px;">Islander Annual</div>
+            <div class="plan-for">St. Helena resident</div>
+            <div class="plan-price">£9.99</div>
+            <div class="plan-period">12 months</div>
+            <div class="plan-feature"><span>✅</span> Full access, all cert tiers</div>
+            <div class="plan-feature"><span>✅</span> Festival of Walking challenge</div>
+            <div class="plan-feature"><span>✅</span> 10% guide discount</div>
+            <div class="plan-feature"><span>✅</span> Community rate</div>
+            <button class="btn btn-gold btn-block" style="margin-top:12px;" onclick="SaintStampQR.showToast('Payments coming soon — Stripe validation in progress','info')">Get Islander Pass</button>
+          </div>
+          <div class="plan-card">
+            <div class="plan-name">7-Day Explorer</div>
+            <div class="plan-for">Fly-in visitor</div>
+            <div class="plan-price">£8.99</div>
+            <div class="plan-period">7 days</div>
+            <div class="plan-feature"><span>✅</span> Everything in Day Pass</div>
+            <div class="plan-feature"><span>✅</span> Multi-day walk tracking</div>
+            <div class="plan-feature"><span>✅</span> 10% guide discount at Silver+</div>
+            <button class="btn btn-outline btn-block" style="margin-top:12px;" onclick="SaintStampQR.showToast('Payments coming soon','info')">Buy 7-Day Pass</button>
+          </div>
+          <div class="plan-card">
+            <div class="plan-name">Group &amp; School</div>
+            <div class="plan-for">Schools and tour parties · up to 10</div>
+            <div class="plan-price">£24.99</div>
+            <div class="plan-period">1 day</div>
+            <div class="plan-feature"><span>✅</span> Group leader dashboard</div>
+            <div class="plan-feature"><span>✅</span> Per-participant stamps</div>
+            <div class="plan-feature"><span>✅</span> Group leaderboard and certificate</div>
+            <button class="btn btn-outline btn-block" style="margin-top:12px;" onclick="SaintStampQR.showToast('Group enquiries: visit@sainthelena.gov.sh','info')">Group Enquiry</button>
+          </div>
+          <div style="background:var(--sage-pale);border-radius:var(--radius-sm);padding:12px 14px;border:1.5px solid rgba(82,183,136,0.3);font-size:12px;color:var(--forest-mid);line-height:1.6;margin-top:4px;">
+            <strong>Tourism Partnership:</strong> 30% of pass revenue is shared with St Helena Tourism under the MoU. NexTech retains 70%. Guide commissions: 10–15% per booking.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- SCREEN: PROFILE                                     -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <div class="screen" id="screen-profile">
+      <div class="hero-banner" style="text-align:center;padding:28px 20px 22px;">
+        <div style="width:64px;height:64px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:#fff;margin:0 auto 10px;border:2px solid rgba(255,255,255,0.2);">E</div>
+        <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--white);" id="profile-name">Explorer</div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.4);margin-top:2px;" id="profile-email"></div>
+      </div>
+      <div class="scroll-area">
+        <div class="profile-stat-grid">
+          <div class="pstat"><div class="pv" id="pstat-stamps">0</div><div class="pl">Stamps Collected</div></div>
+          <div class="pstat"><div class="pv" id="pstat-km">0</div><div class="pl">km Walked</div></div>
+          <div class="pstat"><div class="pv" id="pstat-certs">—</div><div class="pl">Certifications</div></div>
+          <div class="pstat"><div class="pv" id="pstat-pending">0</div><div class="pl" id="pstat-pending-lbl">Pending Syncs</div></div>
+        </div>
+        <div class="menu-item" onclick="showScreen('passport')">
+          <span class="mi-icon">📖</span><span class="mi-label">My Passport</span><span class="mi-arrow">›</span>
+        </div>
+        <div class="menu-item" onclick="showScreen('leaderboard');loadLeaderboard('alltime')">
+          <span class="mi-icon">🏅</span><span class="mi-label">Leaderboard</span><span class="mi-arrow">›</span>
+        </div>
+        <div class="menu-item" onclick="showScreen('plans')">
+          <span class="mi-icon">🎟️</span><span class="mi-label">My Pass</span><span class="mi-arrow">›</span>
+        </div>
+        <div class="menu-item" onclick="syncStamps().then(()=>SaintStampQR.showToast('Sync complete','success'))">
+          <span class="mi-icon">🔄</span><span class="mi-label">Sync Offline Stamps</span><span class="mi-arrow">›</span>
+        </div>
+        <div class="menu-item" onclick="SaintStampQR.showToast('Privacy settings coming soon','info')">
+          <span class="mi-icon">🔒</span><span class="mi-label">Privacy Settings</span><span class="mi-arrow">›</span>
+        </div>
+        <div class="menu-item" onclick="window.open('https://sthelenatourism.com','_blank')">
+          <span class="mi-icon">🌐</span><span class="mi-label">St Helena Tourism</span><span class="mi-arrow">↗</span>
+        </div>
+        <div class="menu-item" onclick="SaintStampAuth.signOut()">
+          <span class="mi-icon">🚪</span><span class="mi-label" style="color:var(--red-soft);">Sign Out</span><span class="mi-arrow">›</span>
+        </div>
+        <div style="padding:20px;text-align:center;">
+          <div style="font-size:11px;color:var(--ink-soft);">Saint Stamp v3.0.0 · NexTech St. Helena Ltd</div>
+          <div style="font-size:10px;color:rgba(0,0,0,0.2);margin-top:2px;">Walk data: St Helena Tourism · 25 Post Box Walks</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- SCREEN: TRAIL MAP  (Outdooractive / AllTrails UX)   -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <div class="screen" id="screen-map">
+
+      <!-- ════════════════════════════════════════════════
+           MAP CANVAS — fills entire screen.
+           All other UI is position:absolute on top.
+           ════════════════════════════════════════════════ -->
+      <div id="saintStampMap"></div>
+
+      <!-- ── Active-walk banner (slides down from top when walk started) ── -->
+      <div class="map-walk-banner" id="map-walk-banner"></div>
+
+      <!-- ── Floating search bar (top, overlays map) ── -->
+      <div class="map-search-bar">
+        <span class="msb-icon">🔍</span>
+        <input id="map-search-input" type="text" placeholder="Search 25 walks…" autocomplete="off"
+               onfocus="SaintStampMap.toggleDrawer()" />
+        <button class="msb-back" id="map-list-btn" onclick="SaintStampMap.toggleDrawer()" title="Browse walks">☰</button>
+      </div>
+
+      <!-- ── FAB controls (right side, below Leaflet zoom) ── -->
+      <div class="map-fabs">
+        <button class="map-fab" onclick="SaintStampMap.locate()"       title="My location">📍</button>
+        <button class="map-fab" onclick="SaintStampMap.resetView()"    title="Reset view">🌐</button>
+        <button class="map-fab" onclick="SaintStampMap.toggleLabels()" title="Trail names">🏷</button>
+      </div>
+
+      <!-- ── Walk detail sheet (slides up when trail tapped) ── -->
+      <div class="map-detail-sheet" id="map-detail-sheet"></div>
+      <div class="map-detail-backdrop" onclick="SaintStampMap.closeDetail()"></div>
+
+      <!-- ══════════════════════════════════════════════════
+           PEEK DRAWER — always partially visible at bottom.
+           Shows filter chips + walk count in peek state.
+           Drag / tap handle to expand full walk list.
+           ══════════════════════════════════════════════════ -->
+      <div class="map-peek-drawer" id="map-peek-drawer">
+
+        <!-- Drag handle -->
+        <div class="mpd-handle" onclick="SaintStampMap.toggleDrawer()">
+          <div class="mpd-pill"></div>
+        </div>
+
+        <!-- Filter strip (always visible in peek state) ── -->
+        <div class="mpd-filters">
+          <button class="map-filter-chip active" onclick="SaintStampMap.filterGrade('all',this)">All</button>
+          <button class="map-filter-chip"        onclick="SaintStampMap.filterGrade('easy',this)">🟢 Easy</button>
+          <button class="map-filter-chip"        onclick="SaintStampMap.filterGrade('mod',this)">🟡 Moderate</button>
+          <button class="map-filter-chip"        onclick="SaintStampMap.filterGrade('hard',this)">🔴 Hard</button>
+          <button class="map-filter-chip"        onclick="SaintStampMap.filterGrade('done',this)">✅ Stamped</button>
+          <span class="mpd-count" id="map-walk-count">25 walks</span>
+        </div>
+
+        <!-- Walk cards (shown when drawer is open) -->
+        <div class="mpd-list" id="map-walk-cards"></div>
+
+      </div><!-- /map-peek-drawer -->
+
+    </div><!-- /screen-map -->
+
+  </div><!-- /screen-container -->
+
+  <!-- Bottom Navigation -->
+  <div id="bottom-nav">
+    <button class="nav-btn active" data-screen="home">
+      <span class="nav-icon">🏠</span><span class="nav-label">Home</span>
+    </button>
+    <button class="nav-btn" data-screen="walks">
+      <span class="nav-icon">📋</span><span class="nav-label">Walks</span>
+    </button>
+    <button class="nav-btn" data-screen="map">
+      <span class="nav-icon">🗺️</span><span class="nav-label">Map</span>
+    </button>
+    <button class="nav-btn" data-screen="passport">
+      <span class="nav-icon">📖</span><span class="nav-label">Passport</span>
+    </button>
+    <button class="nav-btn" data-screen="profile">
+      <span class="nav-icon">👤</span><span class="nav-label">Me</span>
+    </button>
+  </div>
+
+</div><!-- /app -->
+
+<!-- Scripts (order matters) -->
+<script src="/js/walks.js"></script>
+<script src="/js/map-data.js"></script>
+<script src="/js/map.js"></script>
+<script src="/js/db.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/stamps.js"></script>
+<script src="/js/qr.js"></script>
+<script src="/js/leaderboard.js"></script>
+<script src="/js/app.js"></script>
+
+<!-- Clock -->
+<script>
+function updateClock() {
+  const now = new Date();
+  const t = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+  const el = document.getElementById('status-time');
+  if (el) el.textContent = t;
+}
+updateClock();
+setInterval(updateClock, 30000);
+</script>
+
+<!-- SAINT STAMP: Inline auth handler — runs independently of module load order -->
+<script>
+var _inlineAuthEmail = '';
+var _inlineAuthStep  = 'email';
+
+function resetToEmailStep() {
+  _inlineAuthStep = 'email';
+  var emailStep = document.getElementById('auth-step-email');
+  var otpStep   = document.getElementById('auth-step-otp');
+  if (emailStep) emailStep.style.display = '';
+  if (otpStep)   otpStep.style.display   = 'none';
+  var errEl = document.getElementById('auth-error-msg');
+  if (errEl) errEl.textContent = '';
+}
+
+async function handleVerifyClick() {
+  var input = document.getElementById('auth-otp-input');
+  var btn   = document.getElementById('auth-verify-btn');
+  var errEl = document.getElementById('auth-error-msg');
+
+  if (!input || !input.value) {
+    if (errEl) errEl.textContent = 'Please enter the 6-digit code';
+    return;
+  }
+
+  // Strip everything except digits
+  var token = input.value.toString().replace(/\D/g, '').trim();
+  console.log('[InlineAuth] Verify clicked — email:', _authEmail, 'token:', token, 'length:', token.length);
+
+  if (token.length < 6) {
+    if (errEl) errEl.textContent = 'Please enter all 6 digits';
+    return;
+  }
+
+  if (btn) { btn.textContent = 'Verifying...'; btn.disabled = true; }
+  if (errEl) errEl.textContent = '';
+
+  try {
+    var emailToVerify = window._authEmail || _inlineAuthEmail || '';
+    console.log('[InlineAuth] Using email:', emailToVerify);
+    var res = await SaintStampAuth.verifyOTP(emailToVerify, token);
+    console.log('[InlineAuth] Verify result:', res);
+
+    if (res.error) {
+      if (errEl) errEl.textContent = res.error;
+      if (btn)   { btn.disabled = false; btn.textContent = 'Verify Code'; }
+      return;
+    }
+
+    if (res.success) {
+      console.log('[InlineAuth] Success! Entering app...');
+      if (btn) btn.textContent = 'Signing in...';
+      // Call the app boot function
+      State.user = res.user;
+      await SaintStampDB.setSetting('onboardDone', null);
+      showScreen('onboarding');
+    }
+  } catch(e) {
+    console.error('[InlineAuth] Exception:', e);
+    if (errEl) errEl.textContent = 'Error: ' + e.message;
+    if (btn)   { btn.disabled = false; btn.textContent = 'Verify Code'; }
+  }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,98 @@
+# ============================================================
+# SAINT STAMP — Netlify Configuration
+# NexTech St. Helena Ltd
+# ============================================================
+
+[build]
+  publish = "."
+
+# ─── EDGE FUNCTION ──────────────────────────────────────────
+# Injects window.SUPABASE_URL and window.SUPABASE_ANON into
+# every HTML page at the Netlify edge before it reaches the browser.
+# Requires SUPABASE_URL and SUPABASE_ANON_KEY to be set in
+# Netlify → Site configuration → Environment variables.
+
+[[edge_functions]]
+  function = "inject-config"
+  path     = "/*"
+
+# ─── HEADERS ────────────────────────────────────────────────
+
+# ── Service worker: never cache (browsers must always fetch fresh) ──
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control          = "no-cache, no-store, must-revalidate"
+    Service-Worker-Allowed = "/"
+
+# ── HTML pages: always revalidate (ensures new deploys take effect immediately) ──
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "no-cache, must-revalidate"
+
+# ── get.html: install landing page — never cache so UA detection always runs ──
+[[headers]]
+  for = "/get.html"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
+
+[[headers]]
+  for = "/get"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
+
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "no-cache, must-revalidate"
+
+# ── App JS + CSS: always revalidate (new deploys bust old trail-map code) ──
+[[headers]]
+  for = "/js/*.js"
+  [headers.values]
+    Cache-Control = "no-cache, must-revalidate"
+
+[[headers]]
+  for = "/css/*.css"
+  [headers.values]
+    Cache-Control = "no-cache, must-revalidate"
+
+# ── Manifest: cache for one day ──
+[[headers]]
+  for = "/manifest.json"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+
+# ── Icons + images: cache for 30 days (never change between deploys) ──
+[[headers]]
+  for = "/icons/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000, immutable"
+
+[[headers]]
+  for = "/images/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000, immutable"
+
+# ── Security headers for all responses ──
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options        = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy        = "strict-origin-when-cross-origin"
+
+# ─── REDIRECTS ──────────────────────────────────────────────
+# /get shortlink → install landing page (MUST be before the catch-all)
+[[redirects]]
+  from   = "/get"
+  to     = "/get.html"
+  status = 200
+
+# Single-page app routing — all other paths serve index.html
+# The PWA router (showScreen) handles navigation client-side
+[[redirects]]
+  from   = "/*"
+  to     = "/index.html"
+  status = 200

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+  <rect width="192" height="192" rx="40" fill="#1B3D2F"/>
+  <circle cx="96" cy="96" r="72" fill="none" stroke="#C4862A" stroke-width="4"/>
+  <circle cx="96" cy="96" r="60" fill="none" stroke="rgba(196,134,42,0.35)" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="96" y="122" font-family="Georgia,serif" font-size="80" font-weight="700" font-style="italic" fill="#E8B84B" text-anchor="middle">S</text>
+  <text x="96" y="162" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="rgba(255,255,255,0.5)" text-anchor="middle" letter-spacing="2">SAINT STAMP</text>
+</svg>

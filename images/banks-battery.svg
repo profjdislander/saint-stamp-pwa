@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1a3a5c"/>
+      <stop offset="100%" stop-color="#2e6b8a"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1b5e7a"/>
+      <stop offset="100%" stop-color="#0d3347"/>
+    </linearGradient>
+  </defs>
+  <!-- Sky -->
+  <rect width="400" height="300" fill="url(#sky)"/>
+  <!-- Stars -->
+  <circle cx="50" cy="30" r="1.5" fill="white" opacity="0.7"/>
+  <circle cx="120" cy="20" r="1" fill="white" opacity="0.6"/>
+  <circle cx="200" cy="15" r="1.5" fill="white" opacity="0.8"/>
+  <circle cx="290" cy="25" r="1" fill="white" opacity="0.5"/>
+  <circle cx="350" cy="18" r="1.5" fill="white" opacity="0.7"/>
+  <!-- Ocean -->
+  <rect x="0" y="200" width="400" height="100" fill="url(#sea)"/>
+  <!-- Wave lines -->
+  <path d="M0 210 Q50 205 100 210 Q150 215 200 210 Q250 205 300 210 Q350 215 400 210" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+  <path d="M0 225 Q60 220 120 225 Q180 230 240 225 Q300 220 360 225 Q380 228 400 225" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+  <!-- Cliff / headland -->
+  <path d="M0 200 Q80 170 160 185 Q200 190 240 180 L240 300 L0 300Z" fill="#2d4a2a"/>
+  <!-- Battery wall -->
+  <rect x="80" y="140" width="160" height="60" rx="3" fill="#3d3228"/>
+  <!-- Battlements -->
+  <rect x="80" y="128" width="20" height="16" rx="2" fill="#3d3228"/>
+  <rect x="108" y="128" width="20" height="16" rx="2" fill="#3d3228"/>
+  <rect x="136" y="128" width="20" height="16" rx="2" fill="#3d3228"/>
+  <rect x="164" y="128" width="20" height="16" rx="2" fill="#3d3228"/>
+  <rect x="192" y="128" width="20" height="16" rx="2" fill="#3d3228"/>
+  <rect x="220" y="128" width="20" height="16" rx="2" fill="#3d3228"/>
+  <!-- Cannon barrel 1 -->
+  <rect x="100" y="160" width="50" height="12" rx="4" fill="#1a1a1a"/>
+  <rect x="95" y="162" width="10" height="8" rx="2" fill="#2a2a2a"/>
+  <!-- Cannon barrel 2 -->
+  <rect x="168" y="160" width="50" height="12" rx="4" fill="#1a1a1a"/>
+  <rect x="163" y="162" width="10" height="8" rx="2" fill="#2a2a2a"/>
+  <!-- Cannon wheels -->
+  <circle cx="110" cy="175" r="8" fill="#2a2a2a" stroke="#444" stroke-width="1.5"/>
+  <circle cx="130" cy="175" r="8" fill="#2a2a2a" stroke="#444" stroke-width="1.5"/>
+  <circle cx="178" cy="175" r="8" fill="#2a2a2a" stroke="#444" stroke-width="1.5"/>
+  <circle cx="198" cy="175" r="8" fill="#2a2a2a" stroke="#444" stroke-width="1.5"/>
+  <!-- Union flag on pole -->
+  <line x1="240" y1="80" x2="240" y2="140" stroke="#888" stroke-width="2"/>
+  <rect x="240" y="80" width="36" height="24" fill="#c8102e"/>
+  <line x1="240" y1="80" x2="276" y2="104" stroke="white" stroke-width="2"/>
+  <line x1="240" y1="104" x2="276" y2="80" stroke="white" stroke-width="2"/>
+  <rect x="240" y="80" width="36" height="4" fill="white"/>
+  <rect x="240" y="90" width="36" height="4" fill="white"/>
+  <rect x="240" y="100" width="36" height="4" fill="white"/>
+  <!-- Cannonballs stacked -->
+  <circle cx="88" cy="196" r="5" fill="#1a1a1a"/>
+  <circle cx="98" cy="196" r="5" fill="#1a1a1a"/>
+  <circle cx="108" cy="196" r="5" fill="#1a1a1a"/>
+  <circle cx="93" cy="188" r="5" fill="#1a1a1a"/>
+  <circle cx="103" cy="188" r="5" fill="#1a1a1a"/>
+  <circle cx="98" cy="181" r="5" fill="#1a1a1a"/>
+  <!-- Label -->
+  <text x="200" y="268" font-family="Georgia, serif" font-size="18" font-weight="bold" fill="white" text-anchor="middle" opacity="0.9">Banks Battery</text>
+  <text x="200" y="285" font-family="Georgia, serif" font-size="11" fill="rgba(255,255,255,0.6)" text-anchor="middle">#22 · North Coast</text>
+</svg>

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs>
+    <linearGradient id="sky-sb" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1c3a5e"/>
+      <stop offset="60%" stop-color="#2e6491"/>
+      <stop offset="100%" stop-color="#4a8ab5"/>
+    </linearGradient>
+    <linearGradient id="sea-sb" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2a6080"/>
+      <stop offset="100%" stop-color="#122a3d"/>
+    </linearGradient>
+    <linearGradient id="hill-sb" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3a6e30"/>
+      <stop offset="100%" stop-color="#1e3d18"/>
+    </linearGradient>
+  </defs>
+  <!-- Sky -->
+  <rect width="400" height="300" fill="url(#sky-sb)"/>
+  <!-- Clouds -->
+  <ellipse cx="80" cy="50" rx="40" ry="15" fill="rgba(255,255,255,0.55)"/>
+  <ellipse cx="105" cy="46" rx="30" ry="13" fill="rgba(255,255,255,0.55)"/>
+  <ellipse cx="340" cy="60" rx="38" ry="14" fill="rgba(255,255,255,0.45)"/>
+  <!-- Harbour water in distance -->
+  <path d="M0 190 Q100 182 200 186 Q300 190 400 182 L400 300 L0 300Z" fill="url(#sea-sb)"/>
+  <!-- Distant island hills -->
+  <path d="M0 185 Q60 160 130 168 Q200 175 270 158 Q330 145 400 162 L400 190 L0 190Z" fill="#2d5225" opacity="0.8"/>
+  <!-- Foreground plateau / Deadwood Plain -->
+  <path d="M0 210 Q100 200 200 205 Q300 210 400 200 L400 300 L0 300Z" fill="url(#hill-sb)"/>
+  <!-- Ground texture - scrubland -->
+  <path d="M30 228 Q35 222 40 228" fill="none" stroke="#2a5220" stroke-width="2"/>
+  <path d="M70 235 Q75 228 80 235" fill="none" stroke="#2a5220" stroke-width="2"/>
+  <path d="M340 225 Q345 218 350 225" fill="none" stroke="#2a5220" stroke-width="2"/>
+  <path d="M360 232 Q366 225 372 232" fill="none" stroke="#2a5220" stroke-width="2"/>
+  <!-- Battery structure - central -->
+  <rect x="130" y="148" width="140" height="65" rx="3" fill="#4a3e30"/>
+  <!-- Battlements top -->
+  <rect x="130" y="136" width="22" height="16" rx="2" fill="#4a3e30"/>
+  <rect x="160" y="136" width="22" height="16" rx="2" fill="#4a3e30"/>
+  <rect x="190" y="136" width="22" height="16" rx="2" fill="#4a3e30"/>
+  <rect x="220" y="136" width="22" height="16" rx="2" fill="#4a3e30"/>
+  <rect x="248" y="136" width="22" height="16" rx="2" fill="#4a3e30"/>
+  <!-- Wall detail / stonework lines -->
+  <line x1="130" y1="165" x2="270" y2="165" stroke="#3a2e20" stroke-width="1" opacity="0.6"/>
+  <line x1="130" y1="178" x2="270" y2="178" stroke="#3a2e20" stroke-width="1" opacity="0.6"/>
+  <line x1="130" y1="191" x2="270" y2="191" stroke="#3a2e20" stroke-width="1" opacity="0.6"/>
+  <line x1="160" y1="148" x2="160" y2="213" stroke="#3a2e20" stroke-width="1" opacity="0.4"/>
+  <line x1="200" y1="148" x2="200" y2="213" stroke="#3a2e20" stroke-width="1" opacity="0.4"/>
+  <line x1="240" y1="148" x2="240" y2="213" stroke="#3a2e20" stroke-width="1" opacity="0.4"/>
+  <!-- Archway entrance -->
+  <path d="M185 213 L185 185 Q200 172 215 185 L215 213Z" fill="#2a1f14"/>
+  <!-- Cannon on left parapet -->
+  <rect x="108" y="155" width="48" height="10" rx="4" fill="#1a1a1a"/>
+  <rect x="104" y="157" width="10" height="6" rx="2" fill="#2a2a2a"/>
+  <circle cx="118" cy="168" r="7" fill="#2a2a2a" stroke="#444" stroke-width="1.5"/>
+  <circle cx="134" cy="168" r="7" fill="#2a2a2a" stroke="#444" stroke-width="1.5"/>
+  <!-- Cannon on right parapet -->
+  <rect x="244" y="155" width="48" height="10" rx="4" fill="#1a1a1a"/>
+  <rect x="286" y="157" width="10" height="6" rx="2" fill="#2a2a2a"/>
+  <circle cx="256" cy="168" r="7" fill="#2a2a2a" stroke="#444" stroke-width="1.5"/>
+  <circle cx="272" cy="168" r="7" fill="#2a2a2a" stroke="#444" stroke-width="1.5"/>
+  <!-- Flagpole -->
+  <line x1="200" y1="70" x2="200" y2="136" stroke="#888" stroke-width="2.5"/>
+  <!-- St Helena flag (blue with coat of arms simplified) -->
+  <rect x="200" y="70" width="42" height="28" fill="#003087"/>
+  <rect x="200" y="70" width="42" height="14" fill="#003087"/>
+  <!-- Simplified coat of arms / yellow ship silhouette -->
+  <path d="M214 77 L216 84 L228 84 L230 77 L222 74Z" fill="#f5d020" opacity="0.9"/>
+  <!-- Harbour & ship in distance -->
+  <path d="M60 187 Q80 184 100 186 Q90 188 80 189 Q70 188 60 187Z" fill="rgba(255,255,255,0.15)"/>
+  <!-- Small sailing vessel -->
+  <path d="M310 178 L310 168 L322 178Z" fill="rgba(255,255,255,0.6)"/>
+  <line x1="310" y1="175" x2="325" y2="175" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
+  <!-- Label -->
+  <text x="200" y="264" font-family="Georgia, serif" font-size="17" font-weight="bold" fill="white" text-anchor="middle" opacity="0.95">Sampsons Battery</text>
+  <text x="200" y="281" font-family="Georgia, serif" font-size="11" fill="rgba(255,255,255,0.65)" text-anchor="middle">#25 · Deadwood Plain</text>
+</svg>

@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="theme-color" content="#1B3D2F"/>
+  <meta name="robots" content="noindex"/><!-- landing page — not for search indexing -->
+  <title>Get Saint Stamp — St. Helena Post Box Walks</title>
+
+  <!-- PWA meta so Chrome considers this page as part of the installable app -->
+  <link rel="manifest" href="/manifest.json"/>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green-dark:  #1B3D2F;
+      --green-mid:   #2E6B4F;
+      --green-light: #4CAF73;
+      --gold:        #C9A84C;
+      --cream:       #F8F5EE;
+      --text:        #1A1A1A;
+      --text-soft:   #5A5A5A;
+      --radius:      14px;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--green-dark);
+      color: var(--cream);
+    }
+
+    /* ── PAGE LAYOUT ───────────────────────────────────────────── */
+    .page {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px 48px;
+      gap: 0;
+    }
+
+    /* ── HERO ───────────────────────────────────────────────────── */
+    .hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 32px;
+      text-align: center;
+    }
+
+    .hero-icon {
+      width: 88px;
+      height: 88px;
+      border-radius: 20px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      background: var(--green-mid);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 44px;
+    }
+
+    .hero h1 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #fff;
+    }
+
+    .hero .tagline {
+      font-size: 15px;
+      color: rgba(255,255,255,0.72);
+      max-width: 280px;
+      line-height: 1.45;
+    }
+
+    /* ── CARD ───────────────────────────────────────────────────── */
+    .card {
+      background: var(--cream);
+      color: var(--text);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      width: 100%;
+      max-width: 360px;
+      box-shadow: 0 12px 48px rgba(0,0,0,0.35);
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--green-dark);
+      margin-bottom: 8px;
+    }
+
+    .card-sub {
+      font-size: 14px;
+      color: var(--text-soft);
+      line-height: 1.5;
+      margin-bottom: 22px;
+    }
+
+    /* ── BUTTONS ────────────────────────────────────────────────── */
+    .btn-install {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 16px;
+      background: var(--green-dark);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.18s;
+    }
+    .btn-install:active { background: var(--green-mid); }
+    .btn-install:disabled { opacity: 0.55; cursor: default; }
+
+    .btn-chrome {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 16px;
+      background: #1A73E8;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-chrome:active { background: #1558b0; }
+
+    .btn-safari {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 16px;
+      background: #007AFF;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-open {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 16px;
+      background: var(--green-mid);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      margin-top: 12px;
+    }
+    .btn-open:active { background: #245c42; }
+
+    /* ── WAITING STATE ──────────────────────────────────────────── */
+    .spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── iOS STEPS ──────────────────────────────────────────────── */
+    .ios-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .ios-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .step-num {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      background: var(--green-dark);
+      color: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .step-text {
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.5;
+      padding-top: 4px;
+    }
+
+    .step-text strong { color: var(--green-dark); }
+
+    .step-icon {
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    /* ── QR CODE (desktop) ──────────────────────────────────────── */
+    .qr-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .qr-img {
+      width: 180px;
+      height: 180px;
+      border-radius: 8px;
+      border: 4px solid var(--green-dark);
+      background: #fff;
+    }
+
+    .qr-url {
+      font-size: 13px;
+      color: var(--text-soft);
+      word-break: break-all;
+      text-align: center;
+    }
+
+    /* ── ALREADY INSTALLED ──────────────────────────────────────── */
+    .already-card {
+      text-align: center;
+    }
+
+    /* ── DIVIDER ────────────────────────────────────────────────── */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 16px 0;
+      color: var(--text-soft);
+      font-size: 12px;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(0,0,0,0.12);
+    }
+
+    /* ── BADGE ROW ──────────────────────────────────────────────── */
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    .badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(27,61,47,0.08);
+      border-radius: 20px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--green-dark);
+    }
+
+    /* ── FOOTER ─────────────────────────────────────────────────── */
+    .footer {
+      margin-top: 24px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.45);
+      text-align: center;
+    }
+
+    /* ── HIDDEN ─────────────────────────────────────────────────── */
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-icon">🏰</div>
+    <h1>Saint Stamp</h1>
+    <p class="tagline">Discover St. Helena's historic post box walks — collect digital stamps at every landmark</p>
+  </div>
+
+  <!-- Dynamic card — JS fills this in based on OS / browser detection -->
+  <div class="card" id="card">
+
+    <!-- ANDROID + CHROME: waiting for beforeinstallprompt -->
+    <div id="state-android-waiting" class="hidden">
+      <p class="card-title">Add to Home Screen</p>
+      <p class="card-sub">Preparing your installation&hellip;</p>
+      <button class="btn-install" disabled>
+        <span class="spinner"></span> Getting ready&hellip;
+      </button>
+    </div>
+
+    <!-- ANDROID + CHROME: prompt ready -->
+    <div id="state-android-ready" class="hidden">
+      <p class="card-title">Install Saint Stamp</p>
+      <p class="card-sub">One tap to add it to your home screen — works offline, no app store needed.</p>
+      <button class="btn-install" id="android-install-btn" onclick="doInstall()" type="button">
+        ⬇&nbsp; Install Saint Stamp
+      </button>
+      <div class="badges">
+        <span class="badge">✓ Free</span>
+        <span class="badge">✓ Works offline</span>
+        <span class="badge">✓ No app store</span>
+      </div>
+    </div>
+
+    <!-- ANDROID + CHROME: prompt timed out (criteria not yet met) -->
+    <div id="state-android-fallback" class="hidden">
+      <p class="card-title">Install Saint Stamp</p>
+      <p class="card-sub">Tap the menu icon (⋮) in Chrome and choose <strong>Add to Home screen</strong>.</p>
+      <button class="btn-install" onclick="goToApp()" type="button">
+        Open Saint Stamp →
+      </button>
+    </div>
+
+    <!-- ANDROID + non-Chrome: open in Chrome -->
+    <div id="state-android-chrome" class="hidden">
+      <p class="card-title">Open in Chrome to install</p>
+      <p class="card-sub">To install Saint Stamp as an app, you need to open this page in <strong>Google Chrome</strong>.</p>
+      <a class="btn-chrome" id="chrome-link" href="#">
+        🌐&nbsp; Open in Chrome
+      </a>
+      <div class="divider">or</div>
+      <button class="btn-open" onclick="goToApp()" type="button">
+        Browse in this browser
+      </button>
+    </div>
+
+    <!-- iOS + Safari: Add to Home Screen steps -->
+    <div id="state-ios-safari" class="hidden">
+      <p class="card-title">Add to your Home Screen</p>
+      <p class="card-sub">Follow these three steps in Safari:</p>
+      <div class="ios-steps">
+        <div class="ios-step">
+          <div class="step-num">1</div>
+          <div class="step-text">Tap the <strong>Share</strong> button <span class="step-icon">⬆️</span> at the bottom of Safari</div>
+        </div>
+        <div class="ios-step">
+          <div class="step-num">2</div>
+          <div class="step-text">Scroll down and tap <strong>Add to Home Screen</strong> <span class="step-icon">➕</span></div>
+        </div>
+        <div class="ios-step">
+          <div class="step-num">3</div>
+          <div class="step-text">Tap <strong>Add</strong> in the top-right corner — done! 🎉</div>
+        </div>
+      </div>
+      <button class="btn-open" onclick="goToApp()" type="button">
+        Open the app first →
+      </button>
+    </div>
+
+    <!-- iOS + non-Safari: open in Safari -->
+    <div id="state-ios-other" class="hidden">
+      <p class="card-title">Open in Safari to install</p>
+      <p class="card-sub">To add Saint Stamp to your Home Screen, you need to open this page in <strong>Safari</strong>.</p>
+      <div class="ios-steps">
+        <div class="ios-step">
+          <div class="step-num">1</div>
+          <div class="step-text">Copy this address and paste it into <strong>Safari</strong></div>
+        </div>
+        <div class="ios-step">
+          <div class="step-num">2</div>
+          <div class="step-text">Then tap <strong>Share ⬆️</strong> → <strong>Add to Home Screen ➕</strong></div>
+        </div>
+      </div>
+      <button class="btn-open" onclick="copyUrl(this)" type="button" id="copy-btn">
+        📋&nbsp; Copy link
+      </button>
+      <div class="divider">or</div>
+      <button class="btn-open" onclick="goToApp()" type="button">
+        Browse without installing
+      </button>
+    </div>
+
+    <!-- DESKTOP: QR code -->
+    <div id="state-desktop" class="hidden">
+      <p class="card-title">Scan to install on your phone</p>
+      <p class="card-sub">Point your phone camera at the QR code to open the install page.</p>
+      <div class="qr-wrap">
+        <img class="qr-img" id="qr-img" src="" alt="QR code for Saint Stamp install page" loading="lazy"/>
+        <p class="qr-url" id="qr-url"></p>
+      </div>
+      <button class="btn-install" onclick="goToApp()" type="button">
+        Open Saint Stamp on this device →
+      </button>
+    </div>
+
+    <!-- ALREADY INSTALLED -->
+    <div id="state-installed" class="hidden already-card">
+      <p class="card-title">Already installed ✓</p>
+      <p class="card-sub">Saint Stamp is already on your home screen. Opening the app&hellip;</p>
+    </div>
+
+  </div><!-- /.card -->
+
+  <p class="footer">Saint Stamp &copy; 2025 NexTech St. Helena Ltd</p>
+
+</div><!-- /.page -->
+
+<script>
+(function () {
+  'use strict';
+
+  /* ── HELPERS ─────────────────────────────────────────── */
+  function show(id)  { document.getElementById(id).classList.remove('hidden'); }
+  function goToApp() { window.location.href = '/?install=1'; }
+
+  function copyUrl(btn) {
+    const url = window.location.origin + '/get';
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(url).then(() => {
+        btn.textContent = '✓ Copied!';
+        setTimeout(() => { btn.innerHTML = '📋&nbsp; Copy link'; }, 2500);
+      });
+    } else {
+      // Fallback: select a temporary input
+      const inp = document.createElement('input');
+      inp.value = url;
+      document.body.appendChild(inp);
+      inp.select();
+      document.execCommand('copy');
+      document.body.removeChild(inp);
+      btn.textContent = '✓ Copied!';
+      setTimeout(() => { btn.innerHTML = '📋&nbsp; Copy link'; }, 2500);
+    }
+  }
+  window.copyUrl = copyUrl;
+  window.goToApp = goToApp;
+
+  /* ── UA DETECTION ────────────────────────────────────── */
+  const ua           = navigator.userAgent;
+  const isAndroid    = /android/i.test(ua);
+  const isIOS        = /iphone|ipad|ipod/i.test(ua);
+  // Chrome on Android — must exclude Samsung Internet and Edge which also include 'Chrome'
+  const isChrome     = /chrome\/\d/i.test(ua)
+                       && !/samsungbrowser/i.test(ua)
+                       && !/edg\//i.test(ua)
+                       && !/opr\//i.test(ua);
+  // Safari on iOS — excludes Chrome iOS (CriOS), Firefox iOS (FxiOS), Edge iOS (EdgiOS)
+  const isIOSSafari  = isIOS && /safari/i.test(ua)
+                       && !/crios/i.test(ua)
+                       && !/fxios/i.test(ua)
+                       && !/edgios/i.test(ua)
+                       && !/gsa/i.test(ua);  // Google Search App
+  const isDesktop    = !isAndroid && !isIOS;
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches
+                       || window.navigator.standalone === true;
+
+  /* ── IF ALREADY INSTALLED → redirect to app ─────────── */
+  if (isStandalone) {
+    show('state-installed');
+    setTimeout(goToApp, 1200);
+    return;
+  }
+
+  /* ── REGISTER SERVICE WORKER ─────────────────────────
+     Chrome won't fire beforeinstallprompt unless a SW
+     covers the page. Register it here so first-time
+     visitors to /get still meet the installability bar. */
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js', { scope: '/' })
+      .catch(function(e) { console.warn('[get] SW reg failed:', e); });
+  }
+
+  /* ── BRANCH: DESKTOP ─────────────────────────────────── */
+  if (isDesktop) {
+    show('state-desktop');
+    const pageUrl = window.location.origin + '/get';
+    const qrSrc   = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=6&color=1B3D2F&data='
+                    + encodeURIComponent(pageUrl);
+    document.getElementById('qr-img').src = qrSrc;
+    document.getElementById('qr-url').textContent = pageUrl;
+    return;
+  }
+
+  /* ── BRANCH: iOS + non-Safari ────────────────────────── */
+  if (isIOS && !isIOSSafari) {
+    show('state-ios-other');
+    return;
+  }
+
+  /* ── BRANCH: iOS + Safari ────────────────────────────── */
+  if (isIOSSafari) {
+    show('state-ios-safari');
+    return;
+  }
+
+  /* ── BRANCH: Android + non-Chrome ───────────────────── */
+  if (isAndroid && !isChrome) {
+    show('state-android-chrome');
+    // Build an intent:// URL that opens Chrome at this page
+    const targetUrl = window.location.origin + '/get';
+    const intentUrl = 'intent://' + window.location.host + '/get'
+                    + '#Intent;scheme=https;package=com.android.chrome;end';
+    document.getElementById('chrome-link').href = intentUrl;
+    return;
+  }
+
+  /* ── BRANCH: Android + Chrome ────────────────────────── */
+  if (isAndroid && isChrome) {
+    // Show waiting state while we listen for beforeinstallprompt
+    show('state-android-waiting');
+
+    let deferredPrompt = null;
+
+    // Timeout: if beforeinstallprompt hasn't fired in 6s, show fallback
+    const timeout = setTimeout(function () {
+      document.getElementById('state-android-waiting').classList.add('hidden');
+      if (deferredPrompt) {
+        show('state-android-ready');
+      } else {
+        show('state-android-fallback');
+      }
+    }, 6000);
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      clearTimeout(timeout);
+      document.getElementById('state-android-waiting').classList.add('hidden');
+      show('state-android-ready');
+    });
+
+    // Install button handler — must be synchronous, no await before prompt()
+    window.doInstall = function () {
+      if (!deferredPrompt) { goToApp(); return; }
+      const prompt = deferredPrompt;
+      deferredPrompt = null;
+      document.getElementById('android-install-btn').disabled = true;
+      document.getElementById('android-install-btn').textContent = 'Installing…';
+      prompt.prompt();
+      prompt.userChoice.then(function (choice) {
+        if (choice.outcome === 'accepted') {
+          document.getElementById('state-android-ready').classList.add('hidden');
+          show('state-installed');
+          setTimeout(goToApp, 2000);
+        } else {
+          document.getElementById('android-install-btn').disabled = false;
+          document.getElementById('android-install-btn').innerHTML = '⬇&nbsp; Install Saint Stamp';
+          deferredPrompt = null;
+        }
+      }).catch(function(err) {
+        console.warn('[get] install error:', err);
+        goToApp();
+      });
+    };
+
+    // appinstalled fires when user completes install from OS dialog
+    window.addEventListener('appinstalled', function () {
+      document.getElementById('state-android-ready').classList.add('hidden');
+      show('state-installed');
+      setTimeout(goToApp, 2000);
+    });
+  }
+
+})();
+</script>
+
+</body>
+</html>
